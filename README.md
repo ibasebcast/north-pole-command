@@ -1,6 +1,6 @@
 # North Pole Command
 
-Version 0.1.0, development preview. A local Home Assistant custom integration for planning fictional holiday elf adventures. No account or external AI is necessary for the built-in mission generator.
+Version 0.2.0, development preview. A local Home Assistant custom integration for planning fictional holiday elf adventures. No account or external AI is necessary for the built-in mission generator.
 
 ## Install manually
 
@@ -24,7 +24,7 @@ HACS repository metadata is included. Once the source is hosted in an accessible
 
 Add elf names/personality notes, family interests and wish lists, supplies, events, and optional household labels. These are stored in Home Assistant's local `.storage/north_pole_command` file and included in normal HA backups. Treat backups as private. The parent panel and all write/read operations for the private journal require a Home Assistant admin. The terminal returns only the approved title and message to authenticated users. Use a non-admin account for the staged reveal. Don't put private information in a published message. Anyone with access to the terminal can read the current approved message.
 
-The default generator runs locally. Optional AI uses a configured HA `ai_task` entity via `ai_task.generate_data`. It sends supplies and the prompt to that provider when you press Generate with AI. If you enable profile/history sharing, it also sends the prior actual adventures and elf, family, and event profiles. Review the draft before publication. AI providers may incur costs. No API credentials are stored by this integration. Use a local AI provider if desired.
+The generator runs locally until an AI Task entity is selected. AI becomes the default for mission generation after setup. AI uses a configured HA `ai_task` entity via `ai_task.generate_data`. It sends supplies and the prompt to that provider when you generate a mission. Offline generation remains available. If you enable profile/history sharing, it also sends the prior actual adventures and elf, family, and event profiles. Review the draft before publication. AI providers may incur costs. No API credentials are stored by this integration. Use a local AI provider if desired.
 
 ## Automations
 
@@ -44,7 +44,7 @@ actions:
 
 ## Development status
 
-Implemented: local persistent journal, editable drafts and preserved suggestion history, historical entries, debrief prompts, profiles, inventory keywords, events, optional AI tasks, approved-only terminal, browser printing, reminder settings and automation events. The offline generator uses a finite template library and keyword matching; it does not write new AI storylines. Household labels are not separate access-control partitions. One adventure per reveal date is supported.
+Implemented: local persistent journal, editable drafts and preserved suggestion history, historical entries, debrief prompts, profiles, inventory keywords, events, optional AI tasks, approved-only terminal, browser printing, reminder settings and automation events. The offline generator uses contextual scenario matching, avoids prior drafts and assigns active elves. It is not a language model. AI uses a detailed creative brief, recent actual adventures (opt-in), profile roles, relevant events and earlier draft titles. It produces complete printable prop text separately from Santa communications. Household labels are not separate access-control partitions. One adventure per reveal date is supported.
 
 Not included in this preview: scanned wish-list OCR, photo uploads, native PDF generation, live Santa chat, automated printer integration, automatic Family Hub synchronization, sleigh tracking, or a full multi-household scheduler. The AI, HA registration and UI are not validated in a running Home Assistant instance yet. Browser print supports a basic single-page prop, not a full document layout engine.
 
