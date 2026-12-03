@@ -1,0 +1,1 @@
+{"domain":"north_pole_command","name":"North Pole Command","version":"0.1.0","config_flow":true,"documentation":"https://github.com/ibasebcast/north-pole-command","codeowners":[],"iot_class":"local_polling","dependencies":["http","websocket_api","panel_custom"],"requirements":[]}

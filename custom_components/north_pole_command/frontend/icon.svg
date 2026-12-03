@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="North Pole Command">
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="#143f37"/>
+  <circle cx="128" cy="128" r="99" fill="none" stroke="#e9c66c" stroke-width="4"/>
+  <g fill="none" stroke="#d8eee6" stroke-width="5" stroke-linecap="round" opacity=".75">
+    <path d="M128 39v15m0 148v15M39 128h15m148 0h15M65 65l11 11m104 104 11 11M65 191l11-11M180 76l11-11"/>
+  </g>
+  <path d="M60 174h136l-17-25h-20V98h-24V82h-14v16H97v51H77z" fill="#fff8eb"/>
+  <path d="M87 102 128 45l41 57z" fill="#bc3548"/>
+  <path d="M122 174v-34a6 6 0 0 1 12 0v34z" fill="#143f37"/>
+  <path d="M104 112h12v16h-12zm36 0h12v16h-12z" fill="#e9c66c"/>
+  <circle cx="128" cy="44" r="9" fill="#fff8eb"/>
+  <path d="M95 190h66" stroke="#e9c66c" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#e9c66c"><circle cx="82" cy="190" r="3"/><circle cx="174" cy="190" r="3"/></g>
+</svg>
