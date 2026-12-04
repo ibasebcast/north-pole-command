@@ -1,6 +1,51 @@
 # North Pole Command
 
-Version 0.3.0, development preview. A local Home Assistant custom integration for planning fictional holiday elf adventures. No account or external AI is necessary for the built-in mission generator.
+![North Pole Command logo](custom_components/north_pole_command/frontend/icon.png)
+
+A Home Assistant custom integration for planning creative holiday elf adventures, keeping a continuing story, and staging North Pole communications. Version **0.3.0** is a development preview tested in an active household installation. The built-in offline generator requires no account or external AI provider.
+
+[![Tests](https://github.com/ibasebcast/north-pole-command/actions/workflows/tests.yml/badge.svg)](https://github.com/ibasebcast/north-pole-command/actions/workflows/tests.yml)
+
+## Screenshots and real-world deployment
+
+### Mission planner
+
+![Mission planner with an approved sleigh inspection adventure](docs/screenshots/planner-preview.png)
+
+*Current v0.3.0 frontend rendered in a local browser with a privacy-filtered, abbreviated copy of an actual saved mission. This is a reproduction of the active workflow, not a direct remote capture.*
+
+### North Pole Terminal
+
+![North Pole Terminal displaying the approved Santa transmission](docs/screenshots/terminal-preview.png)
+
+*Current frontend rendered locally with an approved transmission retrieved from the running installation. Household location and family activity references have been removed for publication.*
+
+### Actual mobile installation
+
+![Cropped screenshot of the mission planner in an earlier mobile Home Assistant session](docs/screenshots/mobile-mission.png)
+
+*Actual mobile screenshot from an earlier development build in the same installation, cropped and resized to omit private information. This shows the original offline mission workflow, rather than the current AI-enabled interface.*
+
+### Field validation (December 2026)
+
+The integration is running in an everyday Home Assistant OS installation, not just a test environment. Live diagnostics confirmed:
+
+| Component | Verified deployment |
+| --- | --- |
+| Home Assistant Core | 2026.12.0 |
+| Home Assistant OS | 18.5.rc1 |
+| North Pole Command | 0.3.0 |
+| Registered elf profiles | 4 |
+| Family profiles | 3 |
+| Mission journal entries | 4 |
+| AI provider | Google Gemini via Home Assistant AI Tasks |
+| Management interface | 16 registered administrator-only actions |
+
+During field testing, the integration was updated through the Home Assistant update entity and loaded successfully after restart. Existing profiles and journal entries were retained. Structured Gemini generation, profile and history retrieval, profile creation/editing, historical debrief editing, mission generation in preview mode, saving and editing a custom draft, approval, and publication to the separate terminal were exercised against the running installation. The published title and message were read back successfully. This is a working deployment, not a claim that every feature or security scenario has undergone comprehensive testing.
+
+One example storyline progressed from an elf arrival to a secret Santa communication and then a sleigh decoration repair adventure. The next approved mission, **The Sleigh Bureau of Licensing & Repairs**, extends the actual recorded story with a humorous sleigh inspection and printable touring permit. Previous suggestions remain in the journal and the next adventure is pending until a parent records what really happened.
+
+No children's names, wish lists, account details, addresses or raw household journal exports are included in these screenshots.
 
 ## Install manually
 
@@ -9,7 +54,14 @@ Version 0.3.0, development preview. A local Home Assistant custom integration fo
 3. Open Settings > Devices & services > Add integration > North Pole Command. Submit the setup form.
 4. Open **North Pole Command** in the sidebar. **North Pole Terminal** is the separate approved-message display.
 
-HACS repository metadata is included. Once the source is hosted in an accessible GitHub repository, add its URL in HACS > Custom repositories as an Integration. This archive is not a published HACS release.
+## Install using HACS
+
+1. In HACS, open **Custom repositories**.
+2. Add `https://github.com/ibasebcast/north-pole-command` with category **Integration**.
+3. Download North Pole Command (select the `main` development version if no tagged release is available).
+4. Restart Home Assistant, then add the integration under **Settings > Devices & services**.
+
+HACS metadata is included and installation/update from the GitHub development branch has been exercised on a live system. There is not yet a tagged stable release.
 
 ## Daily workflow
 
@@ -46,7 +98,7 @@ actions:
 
 Implemented: local persistent journal, editable drafts and preserved suggestion history, historical entries, debrief prompts, profiles, inventory keywords, events, optional AI tasks, approved-only terminal, browser printing, reminder settings and automation events. The offline generator uses contextual scenario matching, avoids prior drafts and assigns active elves. It is not a language model. AI uses a detailed creative brief, recent actual adventures (opt-in), profile roles, relevant events and earlier draft titles. It produces complete printable prop text separately from Santa communications. Household labels are not separate access-control partitions. One adventure per reveal date is supported.
 
-Not included in this preview: scanned wish-list OCR, photo uploads, native PDF generation, live Santa chat, automated printer integration, automatic Family Hub synchronization, sleigh tracking, or a full multi-household scheduler. The AI, HA registration and UI are not validated in a running Home Assistant instance yet. Browser print supports a basic single-page prop, not a full document layout engine.
+Not included in this preview: scanned wish-list OCR, photo uploads, native PDF generation, live Santa chat, automated printer integration, automatic Family Hub synchronization, sleigh tracking, or a full multi-household scheduler. Home Assistant registration, structured AI generation and the management workflow have been exercised on a running installation; comprehensive runtime, browser compatibility, permission-denial and upgrade testing remain incomplete. Browser print supports a basic single-page prop, not a full document layout engine.
 
 ## Tests
 
