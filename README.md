@@ -1,6 +1,6 @@
 # North Pole Command
 
-Version 0.2.0, development preview. A local Home Assistant custom integration for planning fictional holiday elf adventures. No account or external AI is necessary for the built-in mission generator.
+Version 0.3.0, development preview. A local Home Assistant custom integration for planning fictional holiday elf adventures. No account or external AI is necessary for the built-in mission generator.
 
 ## Install manually
 
@@ -51,3 +51,33 @@ Not included in this preview: scanned wish-list OCR, photo uploads, native PDF g
 ## Tests
 
 Run `python -m unittest discover -s tests -v`, `python -m compileall -q custom_components`, and `node --check custom_components/north_pole_command/frontend/panel.js`.
+
+## Administrator management actions (0.3.0)
+
+North Pole Command registers explicit, response-capable Home Assistant actions.
+They are discoverable by compatible MCP connections and Developer Tools > Actions.
+Each requires an authenticated, active administrator, including reads. No
+filesystem, shell, raw database, generic WebSocket or arbitrary service proxy
+is exposed. Automations without an authenticated administrator context cannot
+invoke these private management actions.
+
+Actions in the `north_pole_command` domain:
+
+- `get_diagnostics`, `get_settings`, `update_settings`
+- `get_profiles`, `save_profile`, `delete_profile`
+- `get_history`, `get_mission`
+- `generate_mission` (auto/AI/offline; optional preview), `save_mission`, `edit_mission`
+- `record_outcome`, `approve_mission`, `publish_mission`, `get_terminal`, `test_ai`
+
+The dashboard and management actions share the same storage lock and save path.
+Generation does not publish. Manual drafts require all seven mission fields and
+approval before publishing. The AI test uses invented details and does not write
+anything. Existing data is retained without a storage migration. AI profile and
+history sharing remains opt-in. Only grant MCP access to a trusted administrator.
+
+Example diagnostic action (response only):
+
+```yaml
+action: north_pole_command.get_diagnostics
+data: {}
+```

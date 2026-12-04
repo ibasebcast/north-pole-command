@@ -1,0 +1,321 @@
+get_diagnostics:
+  name: "Get diagnostics"
+  description: "Get the loaded version, record counts, available actions and AI readiness. No private journal content."
+
+get_settings:
+  name: "Get settings"
+  description: "Read documented parent settings; no credentials."
+
+update_settings:
+  name: "Update settings"
+  description: "Change explicitly supplied settings. Profile/history sharing is opt-in."
+  fields:
+    ai_entity:
+      name: "AI Task entity"
+      description: "AI Task entity ID, or empty to use local generation."
+      required: false
+      selector: {"text":{}}
+    notify_service:
+      name: "Notification action"
+      description: "Private parent notification action."
+      required: false
+      selector: {"text":{}}
+    reminder_time:
+      name: "Reminder time"
+      description: "Local time, HH:MM."
+      required: false
+      selector: {"text":{}}
+    reminders:
+      name: "Reminders"
+      description: "Enable December reminders."
+      required: false
+      selector: {"boolean":{}}
+    share_context:
+      name: "Share context"
+      description: "Explicit consent to send family profiles and actual history to the selected AI provider."
+      required: false
+      selector: {"boolean":{}}
+
+get_profiles:
+  name: "Get profiles"
+  description: "Retrieve the requested private profile collection."
+  fields:
+    collection:
+      name: "Collection"
+      description: "Profile category."
+      required: true
+      selector: {"select":{"options":["elves","family","supplies","events"]}}
+
+save_profile:
+  name: "Save profile"
+  description: "Create a profile or update an existing profile by its ID."
+  fields:
+    collection:
+      name: "Collection"
+      description: "Profile category."
+      required: true
+      selector: {"select":{"options":["elves","family","supplies","events"]}}
+    name:
+      name: "Name"
+      description: "Profile name."
+      required: true
+      selector: {"text":{}}
+    id:
+      name: "Profile ID"
+      description: "Existing ID; omit when creating a new profile."
+      required: false
+      selector: {"text":{}}
+    notes:
+      name: "Notes"
+      description: "Private details or reactions."
+      required: false
+      selector: {"text":{"multiline":true}}
+    date:
+      name: "Adventure date"
+      description: "Morning reveal date in YYYY-MM-DD."
+      required: false
+      selector: {"date":{}}
+    household:
+      name: "Household"
+      description: "Optional household or location."
+      required: false
+      selector: {"text":{}}
+
+delete_profile:
+  name: "Delete profile"
+  description: "Delete one profile by collection and exact ID."
+  fields:
+    collection:
+      name: "Collection"
+      description: "Profile category."
+      required: true
+      selector: {"select":{"options":["elves","family","supplies","events"]}}
+    id:
+      name: "Profile ID"
+      description: "Existing ID; omit when creating a new profile."
+      required: true
+      selector: {"text":{}}
+
+get_history:
+  name: "Get history"
+  description: "Read a bounded date range of actual mission history, newest first."
+  fields:
+    start_date:
+      name: "Start date"
+      description: "Inclusive start date."
+      required: false
+      selector: {"date":{}}
+    end_date:
+      name: "End date"
+      description: "Inclusive end date."
+      required: false
+      selector: {"date":{}}
+    limit:
+      name: "Limit"
+      description: "Maximum entries returned, newest first."
+      required: false
+      selector: {"number":{"min":1,"max":60,"mode":"box","step":1}}
+    include_pending:
+      name: "Include pending"
+      description: "Include dates with drafts and no recorded outcome."
+      required: false
+      selector: {"boolean":{}}
+
+get_mission:
+  name: "Get mission"
+  description: "Read the suggested and actual adventure on a specific date."
+  fields:
+    date:
+      name: "Adventure date"
+      description: "Morning reveal date in YYYY-MM-DD."
+      required: true
+      selector: {"date":{}}
+
+generate_mission:
+  name: "Generate mission"
+  description: "Generate an AI or offline draft, or preview without saving."
+  fields:
+    date:
+      name: "Adventure date"
+      description: "Morning reveal date in YYYY-MM-DD."
+      required: true
+      selector: {"date":{}}
+    prompt:
+      name: "Prompt"
+      description: "Creative request; avoid unnecessary personal information."
+      required: false
+      selector: {"text":{"multiline":true}}
+    emergency:
+      name: "Emergency"
+      description: "Use a five-minute setup budget."
+      required: false
+      selector: {"boolean":{}}
+    mode:
+      name: "Generation mode"
+      description: "Auto uses the selected provider, AI requires it, offline uses local templates."
+      required: false
+      selector: {"select":{"options":["auto","ai","offline"]}}
+    preview:
+      name: "Preview only"
+      description: "Generate without writing to storage."
+      required: false
+      selector: {"boolean":{}}
+
+save_mission:
+  name: "Save mission"
+  description: "Save a complete manually authored mission as an unapproved draft."
+  fields:
+    date:
+      name: "Adventure date"
+      description: "Morning reveal date in YYYY-MM-DD."
+      required: true
+      selector: {"date":{}}
+    title:
+      name: "title"
+      description: "Mission title."
+      required: true
+      selector: {"text":{"multiline":true}}
+    setup:
+      name: "setup"
+      description: "Mission setup."
+      required: true
+      selector: {"text":{"multiline":true}}
+    materials:
+      name: "materials"
+      description: "Mission materials."
+      required: true
+      selector: {"text":{"multiline":true}}
+    prop:
+      name: "prop"
+      description: "Mission prop."
+      required: true
+      selector: {"text":{"multiline":true}}
+    prop_body:
+      name: "prop body"
+      description: "Mission prop body."
+      required: true
+      selector: {"text":{"multiline":true}}
+    message:
+      name: "message"
+      description: "Mission message."
+      required: true
+      selector: {"text":{"multiline":true}}
+    continuity:
+      name: "continuity"
+      description: "Mission continuity."
+      required: true
+      selector: {"text":{"multiline":true}}
+    minutes:
+      name: "Setup minutes"
+      description: "Estimated setup time."
+      required: false
+      selector: {"number":{"min":1,"max":120,"step":1,"mode":"box"}}
+
+edit_mission:
+  name: "Edit mission"
+  description: "Edit specified fields of an existing draft and invalidate approval."
+  fields:
+    date:
+      name: "Adventure date"
+      description: "Morning reveal date in YYYY-MM-DD."
+      required: true
+      selector: {"date":{}}
+    title:
+      name: "title"
+      description: "Mission title."
+      required: false
+      selector: {"text":{"multiline":true}}
+    setup:
+      name: "setup"
+      description: "Mission setup."
+      required: false
+      selector: {"text":{"multiline":true}}
+    materials:
+      name: "materials"
+      description: "Mission materials."
+      required: false
+      selector: {"text":{"multiline":true}}
+    prop:
+      name: "prop"
+      description: "Mission prop."
+      required: false
+      selector: {"text":{"multiline":true}}
+    prop_body:
+      name: "prop body"
+      description: "Mission prop body."
+      required: false
+      selector: {"text":{"multiline":true}}
+    message:
+      name: "message"
+      description: "Mission message."
+      required: false
+      selector: {"text":{"multiline":true}}
+    continuity:
+      name: "continuity"
+      description: "Mission continuity."
+      required: false
+      selector: {"text":{"multiline":true}}
+
+record_outcome:
+  name: "Record outcome"
+  description: "Record what really happened, including historical adventures."
+  fields:
+    date:
+      name: "Adventure date"
+      description: "Morning reveal date in YYYY-MM-DD."
+      required: true
+      selector: {"date":{}}
+    outcome:
+      name: "Outcome"
+      description: "Whether a suggested idea was used or a historical adventure recorded."
+      required: true
+      selector: {"select":{"options":["pending","used","modified","replaced","skipped","backfilled"]}}
+    actual:
+      name: "Actual adventure"
+      description: "What really happened, separate from the suggestion."
+      required: false
+      selector: {"text":{"multiline":true}}
+    notes:
+      name: "Notes"
+      description: "Private details or reactions."
+      required: false
+      selector: {"text":{"multiline":true}}
+    household:
+      name: "Household"
+      description: "Optional household or location."
+      required: false
+      selector: {"text":{}}
+
+approve_mission:
+  name: "Approve mission"
+  description: "Approve an existing mission; does not publish."
+  fields:
+    date:
+      name: "Adventure date"
+      description: "Morning reveal date in YYYY-MM-DD."
+      required: true
+      selector: {"date":{}}
+
+publish_mission:
+  name: "Publish mission"
+  description: "Publish the previously approved child-facing transmission."
+  fields:
+    date:
+      name: "Adventure date"
+      description: "Morning reveal date in YYYY-MM-DD."
+      required: true
+      selector: {"date":{}}
+
+get_terminal:
+  name: "Get terminal"
+  description: "Read the latest published North Pole Terminal message."
+
+test_ai:
+  name: "Test AI"
+  description: "Run a structured fictional AI test without sharing any family history or storing a draft."
+  fields:
+    entity_id:
+      name: "AI Task entity"
+      description: "Optional AI Task entity to test instead of the configured provider."
+      required: false
+      selector: {"entity":{"filter":[{"domain":"ai_task"}]}}

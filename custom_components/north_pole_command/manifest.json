@@ -1,7 +1,7 @@
 {
   "domain": "north_pole_command",
   "name": "North Pole Command",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "config_flow": true,
   "documentation": "https://github.com/ibasebcast/north-pole-command",
   "codeowners": [],
