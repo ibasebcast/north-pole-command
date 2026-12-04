@@ -2,7 +2,7 @@
 
 ![North Pole Command logo](custom_components/north_pole_command/frontend/icon.png)
 
-A Home Assistant custom integration for planning creative holiday elf adventures, keeping a continuing story, and staging North Pole communications. Version **0.3.0** is a development preview tested in an active household installation. The built-in offline generator requires no account or external AI provider.
+A Home Assistant custom integration for planning creative holiday elf adventures, keeping a continuing story, and staging North Pole communications. Version **0.3.1** is a development preview tested in an active household installation. The built-in offline generator requires no account or external AI provider.
 
 [![Tests](https://github.com/ibasebcast/north-pole-command/actions/workflows/tests.yml/badge.svg)](https://github.com/ibasebcast/north-pole-command/actions/workflows/tests.yml)
 
@@ -58,10 +58,10 @@ No children's names, wish lists, account details, addresses or raw household jou
 
 1. In HACS, open **Custom repositories**.
 2. Add `https://github.com/ibasebcast/north-pole-command` with category **Integration**.
-3. Download North Pole Command (select the `main` development version if no tagged release is available).
+3. Download the desired tagged development release (or select `main` for the development branch).
 4. Restart Home Assistant, then add the integration under **Settings > Devices & services**.
 
-HACS metadata is included and installation/update from the GitHub development branch has been exercised on a live system. There is not yet a tagged stable release.
+HACS metadata is included and installation/update from the GitHub development branch has been exercised on a live system. Development prereleases are published on the Releases page; enable prereleases in HACS if needed.
 
 ## Daily workflow
 
@@ -133,3 +133,7 @@ Example diagnostic action (response only):
 action: north_pole_command.get_diagnostics
 data: {}
 ```
+
+## Integration branding
+
+Starting in 0.3.1, the native integration icon is bundled at `brand/icon.png` for Home Assistant 2026.3 and newer. The custom panels retain their original artwork. If the old missing image is cached, reload the frontend after upgrading. See [release notes](CHANGELOG.md).
