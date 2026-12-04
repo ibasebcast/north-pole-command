@@ -1,0 +1,56 @@
+name: Publish development release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release.yml
+permissions:
+  contents: write
+concurrency:
+  group: north-pole-command-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m unittest discover -s tests -v
+      - run: python -m compileall -q custom_components
+      - run: node --check custom_components/north_pole_command/frontend/panel.js
+      - name: Publish manifest version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(python -c 'import json; print(json.load(open("custom_components/north_pole_command/manifest.json"))["version"])')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; leaving it unchanged."
+            exit 0
+          fi
+          cat > /tmp/release-notes.md <<'NOTES'
+          First public development preview of North Pole Command for Home Assistant.
+
+          - AI-powered mission planning using Home Assistant AI Tasks, with an offline fallback.
+          - Elf and family profiles, wish lists, supplies, events and historical adventure tracking.
+          - Editable missions, printable props, separate approved North Pole Terminal and daily debriefs.
+          - Sixteen authenticated administrator management actions for compatible MCP clients.
+          - Live Home Assistant OS deployment verified, including Gemini generation and mission publication.
+          - README screenshots and HACS installation instructions included.
+
+          Install as a custom HACS integration using this repository URL, enable prerelease versions if necessary, select v0.3.0, restart Home Assistant, and add North Pole Command under Devices & services.
+
+          This is an early development prerelease. Comprehensive permission-denial, browser compatibility and upgrade testing remain incomplete. Review AI context-sharing settings before sending household information to an external provider.
+          NOTES
+          gh release create "$tag" --target "$GITHUB_SHA" --title "North Pole Command $tag" --prerelease --notes-file /tmp/release-notes.md
+          gh release view "$tag" --json tagName,url,isPrerelease,isDraft
