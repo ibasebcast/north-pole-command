@@ -37,8 +37,47 @@ def authorized(invites, token, today):
     return None
 
 
+def new_terminal_token(item):
+    """Rotate a read-only secret, independent of the guest planner secret."""
+    token = secrets.token_urlsafe(32)
+    item["terminal_token_hash"] = hashlib.sha256(token.encode()).hexdigest()
+    return token
+
+
+def authorized_terminal(invites, token, today):
+    """A terminal token never grants access to any planner operation."""
+    if not isinstance(token, str) or len(token) != 43 or not token.isascii():
+        return None
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    for item in invites.values():
+        stored = item.get("terminal_token_hash", "")
+        if stored and hmac.compare_digest(stored, digest) and not item["revoked"] and today.isoformat() <= item["expires"]:
+            return item
+    return None
+
+
+def terminal_view(item):
+    """Strict projection: never return recap, cast, entries, or secrets."""
+    published = item.get("terminal", {})
+    return {"title": published.get("title", "North Pole Terminal"),
+            "message": published.get("message", "Awaiting holiday transmission."),
+            "date": published.get("date", "")}
+
+
+def publish_terminal(item, day, title, message, today):
+    """Explicitly publish one child-facing message within the invitation scope."""
+    day = guest_day(item, day, today)
+    title, message = clean(title, 120), clean(message, 8000)
+    if not title or not message:
+        raise ValueError("Title and transmission are required")
+    item["terminal"] = {"date": day, "title": title, "message": message}
+    return terminal_view(item)
+
+
 def public_invite(item, include_entries=False):
     result = {k: item[k] for k in ("id", "name", "start", "end", "expires", "recap", "cast", "allow_ai", "revoked")}
+    result["terminal_enabled"] = bool(item.get("terminal_token_hash"))
+    result["terminal"] = terminal_view(item)
     if include_entries:
         result["entries"] = list(item["entries"].values())
     return result

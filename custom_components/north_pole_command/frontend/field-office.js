@@ -38,13 +38,16 @@ async function load() {
   $("day").min=office.start;$("day").max=office.end;
   $("day").value=r.today<office.start?office.start:r.today>office.end?office.end:r.today;
   $("ai").hidden=!office.allow_ai;$("ai-note").hidden=!office.allow_ai;
+  $("published").textContent="Current kids’ terminal: "+office.terminal.title;
+  $("publish-title").value=office.terminal.title==="North Pole Terminal"?"":office.terminal.title;
+  $("publish-message").value=office.terminal.title==="North Pole Terminal"?"":office.terminal.message;
   $("office").hidden=false;showHistory();status("Private field office connected.");
 }
 async function generate(ai) {
   const r=await api("generate",{date:$("day").value,minutes:Number($("minutes").value),prompt:$("prompt").value,ai});
   current=r.mission;$("title").textContent=current.title;$("setup").textContent=current.setup;
   $("materials").textContent="Materials: "+current.materials;$("message").value=current.message;
-  $("actual-title").value=current.title;$("draft").hidden=false;status("Adventure ready. Record it after staging.");
+  $("actual-title").value=current.title;$("publish-title").value=current.title;$("publish-message").value=current.message;$("draft").hidden=false;status("Adventure ready. Record it after staging.");
 }
 async function encodePhoto(file) {
   if (!file) return "";
@@ -63,6 +66,17 @@ async function encodePhoto(file) {
 $("generate").onclick=()=>run(()=>generate(false));$("ai").onclick=()=>run(()=>generate(true));
 $("show").onclick=()=>{$("terminal-title").textContent=$("actual-title").value;$("terminal-message").textContent=$("message").value;$("terminal").showModal();};
 $("close").onclick=()=>$("terminal").close();
+$("message").addEventListener("input",()=>{$("publish-message").value=$("message").value;});
+$("publish").onclick=()=>run(async()=>{
+  if(!confirm("Publish this message to the kids' terminal now?"))return;
+  const r=await api("publish_terminal",{date:$("day").value,title:$("publish-title").value,message:$("publish-message").value});
+  $("published").textContent="Current kids’ terminal: "+r.terminal.title;status("Transmission published.");
+});
+$("child-link").onclick=()=>run(async()=>{
+  if(!confirm("Create a new kids’ link? Any previous kids’ link will stop working."))return;
+  const r=await api("terminal_link");const input=$("child-url");input.value=location.origin+r.terminal_path;input.hidden=false;input.select();
+  status("Kids’ link ready. Copy and share only this read-only link.");
+});
 $("record").onclick=()=>run(async()=>{
   if(!$("actual-title").value.trim()||!$("actual").value.trim())throw new Error("Enter the title and what actually happened.");
   if(!confirm("Save this adventure to the shared story?"))return;

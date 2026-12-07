@@ -21,9 +21,12 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .engine import clean, valid_day, journal_entry, record_outcome, MISSION_FIELDS, parse_ai_mission
 from .services import require_authenticated_admin
-from .field_logic import new_invite, authorized, public_invite, offline_mission, guest_day, merge_guest_outcome
+from .field_logic import (new_invite, authorized, public_invite, offline_mission, guest_day,
+                          merge_guest_outcome, new_terminal_token, authorized_terminal,
+                          terminal_view, publish_terminal)
 
 URL = "/api/north_pole_command/field-office"
+TERMINAL_URL = URL + "/terminal"
 MAX_BODY = 800000
 HEADERS = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
            "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY",
@@ -61,9 +64,11 @@ async def admin(hass, action, payload):
             # Bound storage; revoked records remain available for audit.
             if len(invites) >= 50:
                 raise ValueError("Invite limit reached")
+            child_token = new_terminal_token(item)
             invites[item["id"]] = item
             await commit(rt, state)
-            return {"invite": public_invite(item), "path": URL + "#" + token}
+            return {"invite": public_invite(item), "path": URL + "#" + token,
+                    "terminal_path": TERMINAL_URL + "#" + child_token}
         ident = clean(payload.get("id", ""), 80)
         if ident not in invites:
             raise ValueError("Unknown field office")
@@ -72,6 +77,22 @@ async def admin(hass, action, payload):
             item["revoked"] = True
             await commit(rt, state)
             return {"ok": True}
+        if action in {"terminal_link", "terminal_seed"}:
+            if item["revoked"] or dt_util.now().date().isoformat() > item["expires"]:
+                raise ValueError("Invitation inactive")
+            if action == "terminal_link":
+                token = new_terminal_token(item)
+                await commit(rt, state)
+                return {"terminal_path": TERMINAL_URL + "#" + token}
+            day = guest_day(item, payload["date"], dt_util.now().date())
+            row = state["journal"].get(day, {})
+            suggestion = row.get("suggestion")
+            if not suggestion:
+                raise ValueError("Host mission not found")
+            # Explicit admin action: copy only the selected child-facing fields.
+            result = publish_terminal(item, day, suggestion["title"], suggestion["message"], dt_util.now().date())
+            await commit(rt, state)
+            return {"ok": True, "terminal": result}
         if action == "photo":
             day = valid_day(payload["date"])
             if not item["entries"].get(day, {}).get("photo"):
@@ -83,12 +104,15 @@ async def admin(hass, action, payload):
 
 def register(hass):
     hass.http.register_view(FieldOfficeView(hass))
+    hass.http.register_view(TravelTerminalView(hass))
     fields = {
         "create": {vol.Required("name"): str, vol.Required("start"): str,
                    vol.Required("end"): str, vol.Required("recap"): str,
                    vol.Optional("cast", default=""): str,
                    vol.Optional("allow_ai", default=False): bool},
         "list": {},
+        "terminal_link": {vol.Required("id"): str},
+        "terminal_seed": {vol.Required("id"): str, vol.Required("date"): str},
         "revoke": {vol.Required("id"): str},
         "photo": {vol.Required("id"): str, vol.Required("date"): str},
     }
@@ -155,6 +179,20 @@ class FieldOfficeView(HomeAssistantView):
             if action == "view":
                 return self.result({"office": public_invite(item, include_entries=True),
                                     "today": today.isoformat()})
+            if action in {"terminal_link", "publish_terminal"}:
+                async with rt["lock"]:
+                    state = deepcopy(rt["state"])
+                    item = authorized(state.get("field_offices", {}), token, dt_util.now().date())
+                    if item is None:
+                        return self.result({"error": "Invitation expired"}, 401)
+                    if action == "terminal_link":
+                        child_token = new_terminal_token(item)
+                        await commit(rt, state)
+                        return self.result({"terminal_path": TERMINAL_URL + "#" + child_token})
+                    terminal = publish_terminal(item, payload.get("date"), payload.get("title", ""),
+                                                payload.get("message", ""), dt_util.now().date())
+                    await commit(rt, state)
+                    return self.result({"ok": True, "terminal": terminal})
             day = guest_day(item, payload.get("date"), today)
             if action == "photo":
                 if not item["entries"].get(day, {}).get("photo"):
@@ -245,7 +283,7 @@ HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>North Pole Field Office</title>
 <link rel="stylesheet" href="/north_pole_command_static/field-office.css">
-<script defer src="/north_pole_command_static/field-office.js"></script>
+<script defer src="/north_pole_command_static/field-office.js?v=0.4.1"></script>
 </head><body><main><header><p>❄ NORTH POLE COMMAND</p><h1>Traveling Field Office</h1><p>Two homes, one Christmas.</p></header>
 <p id="status" role="status">Connecting to your private invitation...</p>
 <section id="office" hidden><h2 id="name"></h2><p id="dates"></p>
@@ -257,10 +295,59 @@ HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <p id="ai-note" hidden>AI sends the shared recap, cast and guest adventure notes to the host's configured AI provider.</p>
 <section id="draft" hidden><h3 id="title"></h3><p id="setup" class="log"></p><p id="materials"></p>
 <label>Transmission (editable)<textarea id="message" maxlength="4000"></textarea></label>
-<button id="show">Show transmission</button></section>
+<button id="show">Preview transmission</button></section>
+<section><h2>Kids' terminal</h2><p id="published"></p><label>Published title<input id="publish-title" maxlength="120"></label>
+<label>Child-facing message<textarea id="publish-message" maxlength="8000"></textarea></label>
+<button id="publish">Publish to kids' terminal</button>
+<button id="child-link">Create / replace kids' link</button>
+<input id="child-url" readonly hidden><p>The kids' link shows only the published message. Creating a replacement invalidates the previous kids' link.</p></section>
 <h2>Record what actually happened</h2><label>Adventure title<input id="actual-title" maxlength="120"></label>
 <label>Actual setup or reaction<textarea id="actual" maxlength="2000"></textarea></label>
 <label>Optional photo (resized, metadata removed on your device)<input id="photo" type="file" accept="image/*"></label>
 <p>Only share elf-related details and photos you are comfortable sharing with the host. One entry per day; the host can correct journal entries.</p>
 <button id="record">Save adventure</button><h2>Our shared adventures</h2><div id="history"></div></section></main>
 <dialog id="terminal"><button id="close">Close</button><h2 id="terminal-title"></h2><p id="terminal-message" class="log"></p></dialog></body></html>"""
+
+
+class TravelTerminalView(HomeAssistantView):
+    """Read-only child terminal with an independent bearer secret."""
+    url = TERMINAL_URL
+    name = "api:north_pole_command:travel_terminal"
+    requires_auth = False
+
+    def __init__(self, hass):
+        self.hass = hass
+
+    async def get(self, request):
+        return web.Response(text=TERMINAL_HTML, content_type="text/html", headers=HEADERS)
+
+    async def post(self, request):
+        token = request.headers.get("X-NPC-Terminal", "")
+        try:
+            rt = runtime(self.hass)
+            today = dt_util.now().date()
+            item = authorized_terminal(rt["state"].get("field_offices", {}), token, today)
+            if item is None:
+                return web.json_response({"error": "Signal unavailable"}, status=401, headers=HEADERS)
+            target = date(today.year, 12, 25)
+            if today > target:
+                target = date(today.year + 1, 12, 25)
+            return web.json_response({"terminal": terminal_view(item),
+                                      "days_to_christmas": (target - today).days}, headers=HEADERS)
+        except Exception:
+            return web.json_response({"error": "Signal unavailable"}, status=503, headers=HEADERS)
+
+
+TERMINAL_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>North Pole Terminal</title>
+<link rel="stylesheet" href="/north_pole_command_static/travel-terminal.css?v=0.4.1">
+<script defer src="/north_pole_command_static/travel-terminal.js?v=0.4.1"></script>
+</head><body><main><section class="screen">
+<img src="/north_pole_command_static/icon.svg" alt="North Pole Command" width="88" height="88">
+<p class="eyebrow">❄ NORTH POLE SECURE TRANSMISSION</p>
+<p id="count" class="count"></p><hr>
+<h1 id="title">North Pole Terminal</h1><p id="message" class="log">Connecting to the North Pole...</p><hr>
+<p id="signal" class="signal" role="status">ESTABLISHING SIGNAL</p>
+<button id="fullscreen">Full screen</button>
+</section></main></body></html>"""

@@ -27,6 +27,7 @@ jobs:
       - run: python -m compileall -q custom_components
       - run: node --check custom_components/north_pole_command/frontend/panel.js
       - run: node --check custom_components/north_pole_command/frontend/field-office.js
+      - run: node --check custom_components/north_pole_command/frontend/travel-terminal.js
       - name: Verify native brand PNG
         run: |
           python - <<'PY'

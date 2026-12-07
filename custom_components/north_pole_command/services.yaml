@@ -371,3 +371,24 @@ field_office_photo:
       required: true
       selector:
         text:
+
+field_office_terminal_link:
+  name: Create or replace kids terminal link
+  description: Rotate an independent read-only guest terminal secret. Existing kids links stop working.
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+field_office_terminal_seed:
+  name: Publish host mission to guest kids terminal
+  description: Copy only the selected host mission title and transmission to the guest terminal.
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    date:
+      required: true
+      selector:
+        date:

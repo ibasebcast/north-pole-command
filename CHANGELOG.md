@@ -1,3 +1,11 @@
+## 0.4.1
+
+- Separate read-only traveling kids’ terminal with independent, rotatable credentials, Christmas countdown, full-screen mode and automatic 15-second refresh.
+- Guest planner can edit and explicitly publish a transmission without changing the host terminal or recording an actual adventure.
+- Host can seed the guest terminal from an existing mission and create or replace kids’ links without changing existing parent invitations.
+- Strict child-facing response projection, expiry/revocation checks and new credential-isolation regression tests.
+- Updated README, service descriptions and JavaScript CI checks.
+
 ## 0.4.0
 
 - Invite-only traveling field office, limited date ranges, expiration and revocation.

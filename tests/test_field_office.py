@@ -13,7 +13,7 @@ package.__path__ = [str(ROOT)]
 sys.modules[PACKAGE] = package
 
 from npc_field_test.engine import initial_state, history
-from npc_field_test.field_logic import new_invite, authorized, public_invite, guest_day, offline_mission, merge_guest_outcome
+from npc_field_test.field_logic import new_invite, authorized, public_invite, guest_day, offline_mission, merge_guest_outcome, new_terminal_token, authorized_terminal, terminal_view, publish_terminal
 
 
 class FieldOfficeTests(unittest.TestCase):
@@ -62,3 +62,31 @@ class FieldOfficeTests(unittest.TestCase):
     def test_bad_range(self):
         with self.assertRaises(ValueError):
             new_invite({"name": "X", "start": "2026-12-07", "end": "2027-02-01", "recap": "X"}, self.today)
+
+    def test_terminal_credentials_are_separate_and_rotate(self):
+        token = new_terminal_token(self.invite)
+        self.assertIsNone(authorized(self.invites, token, self.today))
+        self.assertIsNone(authorized_terminal(self.invites, self.token, self.today))
+        self.assertIs(authorized_terminal(self.invites, token, self.today), self.invite)
+        replacement = new_terminal_token(self.invite)
+        self.assertIsNone(authorized_terminal(self.invites, token, self.today))
+        self.assertIs(authorized_terminal(self.invites, replacement, self.today), self.invite)
+        self.assertNotIn("terminal_token_hash", public_invite(self.invite, True))
+        self.invite["revoked"] = True
+        self.assertIsNone(authorized_terminal(self.invites, replacement, self.today))
+
+    def test_terminal_projection_and_publish(self):
+        self.assertEqual(terminal_view(self.invite)["title"], "North Pole Terminal")
+        result = publish_terminal(self.invite, "2026-12-07", "Arrival", "Hello crew", self.today)
+        self.assertEqual(set(result), {"date", "title", "message"})
+        self.assertEqual(result["message"], "Hello crew")
+        self.assertEqual(self.invite["entries"], {})
+        with self.assertRaises(ValueError):
+            publish_terminal(self.invite, "2026-12-06", "Outside range", "No", self.today)
+        with self.assertRaises(ValueError):
+            publish_terminal(self.invite, "2026-12-07", "Empty", "", self.today)
+        self.assertEqual(terminal_view(self.invite), result)
+
+    def test_terminal_expiry(self):
+        token = new_terminal_token(self.invite)
+        self.assertIsNone(authorized_terminal(self.invites, token, date(2026, 12, 23)))
