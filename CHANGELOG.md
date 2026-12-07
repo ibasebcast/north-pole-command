@@ -1,3 +1,10 @@
+## 0.4.0
+
+- Invite-only traveling field office, limited date ranges, expiration and revocation.
+- Shared story recap, offline ideas, optional scoped AI, editable guest transmission and private photo uploads.
+- Guest debriefs merge into continuity without overwriting host records.
+- New admin Field offices tab and scoped admin services.
+
 # North Pole Command v0.3.1
 
 First branding maintenance release, including the full v0.3 development-preview feature set.

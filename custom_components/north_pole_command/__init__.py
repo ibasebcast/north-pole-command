@@ -10,6 +10,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.event import async_track_time_change
 from .const import DOMAIN, VERSION
 from .services import async_register_services
+from .field_office import register as register_field_office, admin as field_office_admin
 from .engine import (initial_state, save_profile, journal_entry, record_outcome, generate, history, valid_day, clean, COLLECTIONS, MISSION_FIELDS, ai_context, ai_instructions, parse_ai_mission)
 
 _LOGGER = logging.getLogger(__name__)
@@ -19,6 +20,7 @@ async def async_setup(hass, config):
     websocket_api.async_register_command(hass, admin_command)
     websocket_api.async_register_command(hass, terminal_command)
     async_register_services(hass, async_execute_admin_action)
+    register_field_office(hass)
     await hass.http.async_register_static_paths([StaticPathConfig(f"/north_pole_command_static", str(Path(__file__).parent / "frontend"), False)])
     return True
 
@@ -69,7 +71,10 @@ async def terminal_command(hass, connection, msg):
 @websocket_api.async_response
 async def admin_command(hass, connection, msg):
     try:
-        result = await async_execute_admin_action(hass, msg["action"], msg["payload"])
+        if msg["action"].startswith("field_office_"):
+            result = await field_office_admin(hass, msg["action"].removeprefix("field_office_"), msg["payload"])
+        else:
+            result = await async_execute_admin_action(hass, msg["action"], msg["payload"])
         connection.send_result(msg["id"], result)
     except (ValueError, KeyError, TypeError) as exc:
         connection.send_error(msg["id"], "invalid_request", str(exc))

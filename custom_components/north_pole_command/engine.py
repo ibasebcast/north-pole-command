@@ -65,7 +65,13 @@ def record_outcome(state, day, outcome, actual="", notes="", household=""):
     return row
 
 def history(state, before):
-    return [r for d, r in sorted(state["journal"].items()) if d < before and r["outcome"] not in {"pending", "skipped"} and r["actual"]]
+    rows = [r for d, r in sorted(state["journal"].items()) if d < before and r["outcome"] not in {"pending", "skipped"} and r["actual"]]
+    # A guest entry on an occupied date never replaces the host's journal.
+    for office in state.get("field_offices", {}).values():
+        for day, entry in office.get("entries", {}).items():
+            if day < before and not entry.get("imported"):
+                rows.append({"date": day, "outcome": "backfilled", "actual": entry["title"] + ": " + entry["actual"], "notes": "", "household": office["name"]})
+    return sorted(rows, key=lambda r: r["date"])
 
 # Each field has its own description so the AI provider receives a real creative brief.
 MISSION_FIELDS = {

@@ -137,3 +137,10 @@ data: {}
 ## Integration branding
 
 Starting in 0.3.1, the native integration icon is bundled at `brand/icon.png` for Home Assistant 2026.3 and newer. The custom panels retain their original artwork. If the old missing image is cached, reload the frontend after upgrading. See [release notes](CHANGELOG.md).
+
+
+## Traveling Field Office (Operation Ohana)
+
+In the admin panel, choose **Field offices**. Create a private invitation for a date range of up to 31 days, and explicitly enter the recap and cast details to share. Copy the one-time-displayed link; use an externally reachable HTTPS URL. The recipient does not need a Home Assistant account. The link grants access to the selected story context and guest-only actions, not to other Home Assistant features. Revoke it at any time. It expires after the day following the selected end date. A remote reverse proxy or Home Assistant Cloud connection must allow the dedicated endpoint and static assets; no additional port forwarding is required if your existing remote access supports these paths.
+
+Guests choose a quick offline idea or optional AI generation (only with host consent), edit and display a transmission, and log actual adventures with an optional resized JPEG. Photos are private Home Assistant storage files, not public web assets. Guest history imports into unoccupied host journal dates; occupied dates are retained separately and included in future story context. Guests cannot change host records or publish to the host terminal. Links are bearer secrets: share privately, not publicly. The recipient can reopen the original invitation; the secret is removed from the browser address bar after loading. A guest may record only within the authorized date range and cannot record future dates. Do not share sensitive personal information in the recap or guest journal.

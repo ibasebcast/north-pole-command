@@ -319,3 +319,55 @@ test_ai:
       description: "Optional AI Task entity to test instead of the configured provider."
       required: false
       selector: {"entity":{"filter":[{"domain":"ai_task"}]}}
+
+field_office_create:
+  name: Create guest field office
+  description: Create an expiring private invitation with only explicitly shared story context. Returns a secret path once.
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    start:
+      required: true
+      selector:
+        text:
+    end:
+      required: true
+      selector:
+        text:
+    recap:
+      required: true
+      selector:
+        text:
+          multiline: true
+    cast:
+      selector:
+        text:
+          multiline: true
+    allow_ai:
+      selector:
+        boolean:
+field_office_list:
+  name: List guest field offices
+  description: List guest invitations and shared adventure records without secrets.
+field_office_revoke:
+  name: Revoke guest field office
+  description: Disable a guest invitation immediately.
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+field_office_photo:
+  name: Read guest adventure photo
+  description: Read a private guest-uploaded photo.
+  fields:
+    id:
+      required: true
+      selector:
+        text:
+    date:
+      required: true
+      selector:
+        text:
