@@ -41,6 +41,7 @@ async function load() {
   $("published").textContent="Current kids’ terminal: "+office.terminal.title;
   $("publish-title").value=office.terminal.title==="North Pole Terminal"?"":office.terminal.title;
   $("publish-message").value=office.terminal.title==="North Pole Terminal"?"":office.terminal.message;
+  for(const k of ["household","crew","mission"]) $("ops-"+k).value=office.operations?.[k]||"";
   $("office").hidden=false;showHistory();status("Private field office connected.");
 }
 async function generate(ai) {
@@ -67,6 +68,7 @@ $("generate").onclick=()=>run(()=>generate(false));$("ai").onclick=()=>run(()=>g
 $("show").onclick=()=>{$("terminal-title").textContent=$("actual-title").value;$("terminal-message").textContent=$("message").value;$("terminal").showModal();};
 $("close").onclick=()=>$("terminal").close();
 $("message").addEventListener("input",()=>{$("publish-message").value=$("message").value;});
+$("ops-save").onclick=()=>run(async()=>{await api("operations",{household:$("ops-household").value,crew:$("ops-crew").value,mission:$("ops-mission").value,members:[]});status("Public mission details updated.");});
 $("publish").onclick=()=>run(async()=>{
   if(!confirm("Publish this message to the kids' terminal now?"))return;
   const r=await api("publish_terminal",{date:$("day").value,title:$("publish-title").value,message:$("publish-message").value});

@@ -76,6 +76,7 @@ def publish_terminal(item, day, title, message, today):
 
 def public_invite(item, include_entries=False):
     result = {k: item[k] for k in ("id", "name", "start", "end", "expires", "recap", "cast", "allow_ai", "revoked")}
+    result["operations"] = item.get("operations", {})
     result["terminal_enabled"] = bool(item.get("terminal_token_hash"))
     result["terminal"] = terminal_view(item)
     if include_entries:

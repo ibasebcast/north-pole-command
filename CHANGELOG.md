@@ -1,3 +1,12 @@
+## 0.5.0
+
+- Expanded home and traveling kids' terminals into a Christmas Operations Center with daily fictional workshop progress, sleigh readiness, reindeer training, cocoa breaks and dispatch updates.
+- New parent Operations display tab with explicitly published household label, elf crew, current mission, and optional positive Christmas spirit missions.
+- Traveling parent can publish independent field assignment details without granting access to the home journal.
+- Fullscreen home terminal, responsive card layout and cache-busted assets.
+- Existing transmissions, historic journal and invitation credentials retained. No private profiles or actual monitoring data are copied into operations.
+- Added operations projection, seasonal progress and validation tests.
+
 ## 0.4.1
 
 - Separate read-only traveling kids’ terminal with independent, rotatable credentials, Christmas countdown, full-screen mode and automatic 15-second refresh.

@@ -9,6 +9,8 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.event import async_track_time_change
 from .const import DOMAIN, VERSION
+from .operations import operations_view, save_operations
+from homeassistant.util import dt as dt_util
 from .services import async_register_services
 from .field_office import register as register_field_office, admin as field_office_admin
 from .engine import (initial_state, save_profile, journal_entry, record_outcome, generate, history, valid_day, clean, COLLECTIONS, MISSION_FIELDS, ai_context, ai_instructions, parse_ai_mission)
@@ -64,7 +66,9 @@ async def terminal_command(hass, connection, msg):
     if not runtime:
         connection.send_error(msg["id"], "not_loaded", "Integration not loaded")
         return
-    connection.send_result(msg["id"], deepcopy(runtime["state"]["terminal"]))
+    state = runtime["state"]
+    connection.send_result(msg["id"], {**deepcopy(state["terminal"]),
+        "operations": operations_view(dt_util.now().date(), state.get("operations"))})
 
 @websocket_api.websocket_command({vol.Required("type"): DOMAIN + "/admin", vol.Required("action"): str, vol.Optional("payload", default={}): dict})
 @websocket_api.require_admin
@@ -164,6 +168,8 @@ async def async_execute_admin_action(hass, action, p, *, dry_run=False):
             if not row["approved"]:
                 raise ValueError("Approve the mission first")
             state["terminal"] = {"title": row["suggestion"]["title"], "message": row["suggestion"]["message"]}
+        elif action == "operations":
+            state["operations"] = save_operations(p)
         elif action == "settings":
             for key in ("ai_entity", "notify_service", "reminder_time"):
                 if key in p:

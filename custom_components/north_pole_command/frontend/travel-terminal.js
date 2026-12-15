@@ -15,8 +15,11 @@ async function refresh(){
     $("title").textContent=result.terminal.title;$("message").textContent=result.terminal.message;
     $("count").textContent=result.days_to_christmas+" DAYS TO CHRISTMAS";
     $("signal").textContent="HOLIDAY FIELD OPERATIONS • SIGNAL ACTIVE";
+    const {operationsMarkup}=await import("./operations.mjs?v=0.5.0");
+    $("operations").innerHTML=operationsMarkup(result.operations);
   }catch(e){
     $("title").textContent="North Pole Terminal";$("message").textContent=e.message;
+    $("operations").replaceChildren();
     $("count").textContent="";$("signal").textContent="SIGNAL UNAVAILABLE";
   }finally{busy=false;}
 }

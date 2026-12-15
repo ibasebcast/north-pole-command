@@ -19,6 +19,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .operations import operations_view
 from .engine import clean, valid_day, journal_entry, record_outcome, MISSION_FIELDS, parse_ai_mission
 from .services import require_authenticated_admin
 from .field_logic import (new_invite, authorized, public_invite, offline_mission, guest_day,
@@ -179,7 +180,7 @@ class FieldOfficeView(HomeAssistantView):
             if action == "view":
                 return self.result({"office": public_invite(item, include_entries=True),
                                     "today": today.isoformat()})
-            if action in {"terminal_link", "publish_terminal"}:
+            if action in {"terminal_link", "publish_terminal", "operations"}:
                 async with rt["lock"]:
                     state = deepcopy(rt["state"])
                     item = authorized(state.get("field_offices", {}), token, dt_util.now().date())
@@ -189,6 +190,11 @@ class FieldOfficeView(HomeAssistantView):
                         child_token = new_terminal_token(item)
                         await commit(rt, state)
                         return self.result({"terminal_path": TERMINAL_URL + "#" + child_token})
+                    if action == "operations":
+                        from .operations import save_operations
+                        item["operations"] = save_operations(payload)
+                        await commit(rt, state)
+                        return self.result({"ok": True})
                     terminal = publish_terminal(item, payload.get("date"), payload.get("title", ""),
                                                 payload.get("message", ""), dt_util.now().date())
                     await commit(rt, state)
@@ -283,7 +289,7 @@ HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>North Pole Field Office</title>
 <link rel="stylesheet" href="/north_pole_command_static/field-office.css">
-<script defer src="/north_pole_command_static/field-office.js?v=0.4.1"></script>
+<script defer src="/north_pole_command_static/field-office.js?v=0.5.0"></script>
 </head><body><main><header><p>❄ NORTH POLE COMMAND</p><h1>Traveling Field Office</h1><p>Two homes, one Christmas.</p></header>
 <p id="status" role="status">Connecting to your private invitation...</p>
 <section id="office" hidden><h2 id="name"></h2><p id="dates"></p>
@@ -296,7 +302,7 @@ HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <section id="draft" hidden><h3 id="title"></h3><p id="setup" class="log"></p><p id="materials"></p>
 <label>Transmission (editable)<textarea id="message" maxlength="4000"></textarea></label>
 <button id="show">Preview transmission</button></section>
-<section><h2>Kids' terminal</h2><p id="published"></p><label>Published title<input id="publish-title" maxlength="120"></label>
+<section><h2>Kids' terminal</h2><label>Public household label<input id="ops-household" maxlength="100"></label><label>Public elf crew<input id="ops-crew" maxlength="240"></label><label>Public mission<input id="ops-mission" maxlength="240"></label><button id="ops-save">Publish mission details</button><p id="published"></p><label>Published title<input id="publish-title" maxlength="120"></label>
 <label>Child-facing message<textarea id="publish-message" maxlength="8000"></textarea></label>
 <button id="publish">Publish to kids' terminal</button>
 <button id="child-link">Create / replace kids' link</button>
@@ -333,7 +339,8 @@ class TravelTerminalView(HomeAssistantView):
             if today > target:
                 target = date(today.year + 1, 12, 25)
             return web.json_response({"terminal": terminal_view(item),
-                                      "days_to_christmas": (target - today).days}, headers=HEADERS)
+                                      "days_to_christmas": (target - today).days,
+                                      "operations": operations_view(today, item.get("operations"))}, headers=HEADERS)
         except Exception:
             return web.json_response({"error": "Signal unavailable"}, status=503, headers=HEADERS)
 
@@ -341,13 +348,13 @@ class TravelTerminalView(HomeAssistantView):
 TERMINAL_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>North Pole Terminal</title>
-<link rel="stylesheet" href="/north_pole_command_static/travel-terminal.css?v=0.4.1">
-<script defer src="/north_pole_command_static/travel-terminal.js?v=0.4.1"></script>
+<link rel="stylesheet" href="/north_pole_command_static/travel-terminal.css?v=0.5.0">
+<script type="module" src="/north_pole_command_static/travel-terminal.js?v=0.5.0"></script>
 </head><body><main><section class="screen">
 <img src="/north_pole_command_static/icon.svg" alt="North Pole Command" width="88" height="88">
 <p class="eyebrow">❄ NORTH POLE SECURE TRANSMISSION</p>
 <p id="count" class="count"></p><hr>
 <h1 id="title">North Pole Terminal</h1><p id="message" class="log">Connecting to the North Pole...</p><hr>
 <p id="signal" class="signal" role="status">ESTABLISHING SIGNAL</p>
-<button id="fullscreen">Full screen</button>
+<button id="fullscreen">Full screen</button><div id="operations"></div>
 </section></main></body></html>"""
